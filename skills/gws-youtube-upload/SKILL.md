@@ -37,6 +37,7 @@ gws youtube +upload <video> --title <TEXT>
 | `--thumbnail` | — | — | Custom thumbnail image (JPEG or PNG, max 2 MB) |
 | `--playlist` | — | — | Add the video to this playlist ID (needs the youtube scope) |
 | `--made-for-kids` | — | — | Declare the video as made for kids (default: not made for kids) |
+| `--contains-synthetic-media` | — | — | Declare altered/synthetic content (default: no) |
 | `--no-notify` | — | — | Don't notify subscribers about a public upload |
 
 ## Examples
@@ -53,8 +54,8 @@ gws youtube +upload film.mp4 --title 'Launch' --dry-run
 - Uploads are private unless you pass --privacy.
 - The upload resumes after network errors; progress is shown on stderr.
 - --dry-run prints the requests without reading credentials or uploading.
-- Custom thumbnails need a verified channel. --playlist needs the youtube
-- (or youtube.force-ssl) scope; youtube.upload alone can't add to playlists.
+- Set --made-for-kids or --contains-synthetic-media only when they apply; both default to no.
+- Custom thumbnails need a verified channel. --playlist needs the youtube (or youtube.force-ssl) scope; youtube.upload alone can't add to playlists.
 
 > [!CAUTION]
 > This is a **write** command — confirm with the user before executing.

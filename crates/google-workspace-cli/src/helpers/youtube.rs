@@ -116,6 +116,12 @@ impl Helper for YouTubeHelper {
                         .action(ArgAction::SetTrue),
                 )
                 .arg(
+                    Arg::new("contains-synthetic-media")
+                        .long("contains-synthetic-media")
+                        .help("Declare that the video contains realistic altered/synthetic content (default: no)")
+                        .action(ArgAction::SetTrue),
+                )
+                .arg(
                     Arg::new("no-notify")
                         .long("no-notify")
                         .help("Don't notify subscribers about a public upload")
@@ -133,6 +139,8 @@ TIPS:
   Uploads are private unless you pass --privacy.
   The upload resumes after network errors; progress is shown on stderr.
   --dry-run prints the requests without reading credentials or uploading.
+  Set --made-for-kids or --contains-synthetic-media only when they apply;
+  both default to no.
   Custom thumbnails need a verified channel. --playlist needs the youtube
   (or youtube.force-ssl) scope; youtube.upload alone can't add to playlists.",
                 ),
@@ -196,6 +204,7 @@ pub(crate) struct UploadOptions {
     pub thumbnail: Option<PathBuf>,
     pub playlist: Option<String>,
     pub made_for_kids: bool,
+    pub contains_synthetic_media: bool,
     pub notify: bool,
 }
 
@@ -431,6 +440,7 @@ fn parse_upload_options(
             .map(|p| validate_youtube_id(p, "--playlist"))
             .transpose()?,
         made_for_kids: matches.get_flag("made-for-kids"),
+        contains_synthetic_media: matches.get_flag("contains-synthetic-media"),
         notify: !matches.get_flag("no-notify"),
     })
 }
@@ -448,6 +458,7 @@ pub(crate) fn build_video_resource(o: &UploadOptions) -> Value {
     let mut status = json!({
         "privacyStatus": o.privacy,
         "selfDeclaredMadeForKids": o.made_for_kids,
+        "containsSyntheticMedia": o.contains_synthetic_media,
     });
     if let Some(p) = &o.publish_at {
         status["publishAt"] = json!(p);
@@ -1184,6 +1195,7 @@ mod tests {
             thumbnail: None,
             playlist: None,
             made_for_kids: false,
+            contains_synthetic_media: false,
             notify: true,
         }
     }
@@ -1307,12 +1319,17 @@ mod tests {
         assert_eq!(v["snippet"]["categoryId"], "22");
         assert_eq!(v["status"]["privacyStatus"], "private");
         assert_eq!(v["status"]["selfDeclaredMadeForKids"], false);
+        assert_eq!(v["status"]["containsSyntheticMedia"], false);
         assert!(v["status"].get("publishAt").is_none());
         o.tags.clear();
         o.publish_at = Some("2026-12-01T08:00:00Z".into());
+        o.made_for_kids = true;
+        o.contains_synthetic_media = true;
         let v = build_video_resource(&o);
         assert!(v["snippet"].get("tags").is_none());
         assert_eq!(v["status"]["publishAt"], "2026-12-01T08:00:00Z");
+        assert_eq!(v["status"]["selfDeclaredMadeForKids"], true);
+        assert_eq!(v["status"]["containsSyntheticMedia"], true);
     }
 
     #[test]
