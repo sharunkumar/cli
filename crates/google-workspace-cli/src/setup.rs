@@ -166,6 +166,12 @@ const WORKSPACE_APIS: &[ApiEntry] = &[
         version: "v2",
     },
     ApiEntry {
+        id: "youtube.googleapis.com",
+        name: "YouTube Data API v3",
+        discovery: "youtube",
+        version: "v3",
+    },
+    ApiEntry {
         id: "pubsub.googleapis.com",
         name: "Cloud Pub/Sub",
         discovery: "pubsub",
@@ -1254,7 +1260,7 @@ fn stage_project(ctx: &mut SetupContext) -> Result<SetupStage, GwsError> {
                             _ => {
                                 return Err(GwsError::Validation(
                                     "Project entry cancelled by user".to_string(),
-                                ))
+                                ));
                             }
                         };
                         set_gcloud_project(&project_id)?;
